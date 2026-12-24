@@ -66,7 +66,7 @@ export function WelcomeSection({
 
           <div className="flex items-center gap-3">
             <span>{config.dateLabel || 'December 2026'}</span>
-            {onOpenAdmin && (
+            {isAdmin && onOpenAdmin && (
               <button
                 type="button"
                 onClick={onOpenAdmin}

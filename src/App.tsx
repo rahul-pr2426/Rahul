@@ -41,7 +41,10 @@ import { FinaleSection } from './components/sections/FinaleSection';
 
 function hasAdminUrlFlag(): boolean {
   if (typeof window === 'undefined') return false;
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   return (
+    normalizedPath === '/admin' ||
+    normalizedPath.endsWith('/admin') ||
     window.location.hash.toLowerCase().includes('admin') ||
     new URLSearchParams(window.location.search).get('admin') === '1'
   );
@@ -187,6 +190,20 @@ export function App() {
     setConfig(fresh);
   };
 
+  useEffect(() => {
+    const syncAdminFromUrl = () => {
+      const active = hasAdminUrlFlag();
+      setIsAdmin(active);
+      setAdminOpen(active);
+    };
+    window.addEventListener('popstate', syncAdminFromUrl);
+    window.addEventListener('hashchange', syncAdminFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncAdminFromUrl);
+      window.removeEventListener('hashchange', syncAdminFromUrl);
+    };
+  }, []);
+
   const handleOpenAdmin = (preferredTab?: AdminTab) => {
     setIsAdmin(true);
     if (preferredTab) setAdminTab(preferredTab);
@@ -196,8 +213,8 @@ export function App() {
   const handleExitAdmin = () => {
     setAdminOpen(false);
     setIsAdmin(false);
-    if (typeof window !== 'undefined' && window.location.hash.toLowerCase().includes('admin')) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (typeof window !== 'undefined' && hasAdminUrlFlag()) {
+      window.history.replaceState(null, '', '/');
     }
   };
 

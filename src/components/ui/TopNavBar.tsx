@@ -82,7 +82,7 @@ export function TopNavBar({
     onToggleMusic();
   };
 
-  // Public Girlfriend View: minimal unobtrusive corner controls (Play/Pause when song exists + subtle Admin trigger)
+  // Public Girlfriend View: minimal unobtrusive corner controls (Play/Pause only when song exists, zero Admin trigger)
   if (!isAdmin) {
     return (
       <>
@@ -93,8 +93,8 @@ export function TopNavBar({
           />
         </div>
 
-        <div className="fixed right-4 top-3.5 sm:right-8 z-40 flex items-center gap-2.5">
-          {hasSong && (
+        {hasSong && (
+          <div className="fixed right-4 top-3.5 sm:right-8 z-40 flex items-center gap-2.5">
             <div className="flex items-center gap-2.5 border border-[#181615]/15 bg-[#F7F4EF]/85 px-3 py-1.5 backdrop-blur-md">
               <button
                 type="button"
@@ -120,17 +120,8 @@ export function TopNavBar({
                 className="hidden sm:block h-1 w-12 cursor-pointer accent-[#6D2932]"
               />
             </div>
-          )}
-
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 border border-[#181615]/15 bg-[#F7F4EF]/85 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#6E6761] backdrop-blur-md hover:border-[#6D2932] hover:text-[#6D2932] transition-colors"
-          >
-            <Shield className="h-3 w-3" />
-            <span>Admin</span>
-          </button>
-        </div>
+          </div>
+        )}
       </>
     );
   }
