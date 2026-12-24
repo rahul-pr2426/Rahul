@@ -185,6 +185,24 @@ export async function loadManifestMemories(): Promise<MemoryItem[] | null> {
   }
 }
 
+/**
+ * Loads an exported Admin configuration placed at `/public/birthday-config.json`
+ * so hosted deployments show the creator's exact photos, music, and text to all visitors.
+ */
+export async function loadSiteConfigSnapshot(): Promise<Partial<BirthdayConfig> | null> {
+  try {
+    const res = await fetch('/birthday-config.json', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('json')) return null;
+    const data = (await res.json()) as Partial<BirthdayConfig>;
+    if (!data || typeof data !== 'object' || !data.memoriesSection) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 export function cleanUploadedCaption(raw: string): string {
   const cleaned = raw.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
   if (!cleaned) return '';

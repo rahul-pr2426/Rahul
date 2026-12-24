@@ -7,6 +7,7 @@ import {
   fileToOptimizedPhoto,
   loadConfigFromStorage,
   loadManifestMemories,
+  loadSiteConfigSnapshot,
   mergeWithDefaults,
   saveConfigToStorage,
 } from './utils/storage';
@@ -65,13 +66,15 @@ export function App() {
     }, 110);
 
     (async () => {
-      const [stored, manifestItems] = await Promise.all([
+      const [stored, siteSnapshot, manifestItems] = await Promise.all([
         loadConfigFromStorage(),
+        loadSiteConfigSnapshot(),
         loadManifestMemories(),
       ]);
       if (!active) return;
-      const merged = mergeWithDefaults(stored);
-      if (!stored?.memoriesCustomized) {
+      const activeConfig = stored || siteSnapshot;
+      const merged = mergeWithDefaults(activeConfig);
+      if (!activeConfig?.memoriesCustomized) {
         merged.memoriesSection.items = manifestItems?.length
           ? manifestItems
           : structuredClone(defaultBirthdayConfig.memoriesSection.items);
