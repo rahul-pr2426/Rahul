@@ -207,9 +207,11 @@ export function cleanUploadedCaption(raw: string): string {
   const cleaned = raw.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
   if (!cleaned) return '';
   if (
-    /(^|\b)(img|pxl|dsc|mvimg|vid|whatsapp|screenshot|snapchat|received|fb_img|photo|image|dcim|wa\d+)(\b|[\s_-]|\d)/i.test(
+    /(^|\b)(img|pxl|dsc|dscn|dscf|cps|mvimg|vid|whatsapp|screenshot|snapchat|received|fb_img|photo|image|dcim|cam|raw|wa\d+)(\b|[\s_-]|\d)/i.test(
       cleaned
     ) ||
+    /\b(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{4,}\b/.test(cleaned) ||
+    /^[A-Za-z]{1,6}[\s_-]*\d{3,}$/.test(cleaned) ||
     /\d{5,}/.test(cleaned) ||
     /\b\d{4}[\s_-]\d{2}[\s_-]\d{2}\b/.test(cleaned) ||
     !/[a-zA-Z]{2,}/.test(cleaned)
