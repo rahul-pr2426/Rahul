@@ -50,6 +50,7 @@ import {
   mergeWithDefaults,
 } from '../../utils/storage';
 import { romanticAudio } from '../../utils/romanticAudio';
+import { syncLocalhostToProject } from '../../utils/projectSync';
 
 export type AdminTab =
   | 'welcome'
@@ -209,6 +210,8 @@ export function AdminPage({
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [photoStatus, setPhotoStatus] = useState<{ kind: 'ok' | 'warn'; text: string } | null>(null);
+  const [syncingProject, setSyncingProject] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState<{ kind: 'ok' | 'warn'; text: string } | null>(null);
   const [dropActive, setDropActive] = useState(false);
   const latestConfigRef = useRef(config);
   latestConfigRef.current = config;
@@ -472,6 +475,25 @@ export function AdminPage({
     }
     await clearStoredConfig();
     onUpdate(structuredClone(defaultBirthdayConfig));
+  };
+
+  const handleSyncToProject = async () => {
+    setSyncingProject(true);
+    setSyncFeedback(null);
+    try {
+      const res = await syncLocalhostToProject(latestConfigRef.current);
+      setSyncFeedback({
+        kind: 'ok',
+        text: `Saved ${res.imageCount} photo(s) & ${res.totalGalleryCount} gallery items into public/ (removed ${res.cleanedOldFiles} old file(s)). Say "push" to deploy live.`,
+      });
+    } catch (err) {
+      setSyncFeedback({
+        kind: 'warn',
+        text: err instanceof Error ? err.message : 'Could not sync localhost changes into project.',
+      });
+    } finally {
+      setSyncingProject(false);
+    }
   };
 
   const TABS: Array<{ key: AdminTab; label: string; icon: typeof Shield }> = [
@@ -2169,8 +2191,30 @@ export function AdminPage({
 
           {/* Admin Page Footer */}
           <footer className="shrink-0 border-t border-[#181615]/10 bg-white px-4 py-3.5 sm:px-8">
+            {import.meta.env.DEV && syncFeedback && (
+              <div
+                className={`mx-auto mb-3 max-w-5xl border px-3.5 py-2 text-xs ${
+                  syncFeedback.kind === 'ok'
+                    ? 'border-emerald-700/30 bg-emerald-50 text-emerald-900'
+                    : 'border-amber-700/30 bg-amber-50 text-amber-900'
+                }`}
+              >
+                {syncFeedback.text}
+              </div>
+            )}
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
+                {import.meta.env.DEV && (
+                  <button
+                    type="button"
+                    disabled={syncingProject}
+                    onClick={handleSyncToProject}
+                    className="inline-flex items-center gap-1.5 bg-[#6D2932] px-3.5 py-2 text-xs font-semibold text-[#F7F4EF] transition-colors hover:bg-[#531E25] disabled:opacity-60"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${syncingProject ? 'animate-spin' : ''}`} />
+                    <span>{syncingProject ? 'Syncing...' : 'Sync Localhost Pics → Project'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleReset}

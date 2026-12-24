@@ -8,9 +8,10 @@ import { renderRomanticHeading } from '../ui/RomanticText';
 
 interface SurpriseSectionProps {
   config: BirthdayConfig['surpriseSection'];
+  backdropImage?: string;
 }
 
-export function SurpriseSection({ config }: SurpriseSectionProps) {
+export function SurpriseSection({ config, backdropImage }: SurpriseSectionProps) {
   const [opened, setOpened] = useState(false);
   const [fireworkTrigger, setFireworkTrigger] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
@@ -49,7 +50,7 @@ export function SurpriseSection({ config }: SurpriseSectionProps) {
     >
       <div className="surprise-backdrop-img pointer-events-none absolute inset-0 overflow-hidden">
         <motion.img
-          src="/images/memories/memory-04.jpg"
+          src={backdropImage || '/images/memories/memory-04.jpg'}
           alt=""
           initial={{ opacity: 0.08, scale: 1.06 }}
           animate={{ opacity: opened ? 0.32 : 0.1, scale: opened ? 1.02 : 1.06 }}

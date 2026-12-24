@@ -20,6 +20,7 @@ import {
   smoothScrollTo,
 } from './utils/cinemaScroll';
 import { romanticAudio } from './utils/romanticAudio';
+import { syncLocalhostToProject } from './utils/projectSync';
 import { Preloader } from './components/ui/Preloader';
 import { TopNavBar } from './components/ui/TopNavBar';
 import { AdminPage, AdminTab } from './components/ui/AdminPage';
@@ -57,6 +58,10 @@ export function App() {
     index: number;
   } | null>(null);
   const [storyKey, setStoryKey] = useState(0);
+  const [hasLocalEdits, setHasLocalEdits] = useState(false);
+  const [devSyncing, setDevSyncing] = useState(false);
+  const [devSyncFeedback, setDevSyncFeedback] = useState<string | null>(null);
+  const [devBannerHidden, setDevBannerHidden] = useState(false);
   const saveTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -72,6 +77,9 @@ export function App() {
         loadManifestMemories(),
       ]);
       if (!active) return;
+      if (stored) {
+        setHasLocalEdits(true);
+      }
       const activeConfig = stored || siteSnapshot;
       const merged = mergeWithDefaults(activeConfig);
       if (!activeConfig?.memoriesCustomized) {
@@ -149,6 +157,8 @@ export function App() {
 
   const handleUpdateConfig = (next: BirthdayConfig) => {
     setConfig(next);
+    setHasLocalEdits(true);
+    setDevSyncFeedback(null);
     if (saveTimerRef.current !== null) {
       window.clearTimeout(saveTimerRef.current);
     }
@@ -163,6 +173,8 @@ export function App() {
       saveTimerRef.current = null;
     }
     await clearStoredConfig();
+    setHasLocalEdits(false);
+    setDevSyncFeedback(null);
     const manifestItems = await loadManifestMemories();
     const fresh = structuredClone(defaultBirthdayConfig);
     if (manifestItems?.length) {
@@ -377,7 +389,12 @@ export function App() {
                 onOpenPhoto={handleOpenPhoto}
               />
 
-              <SurpriseSection config={config.surpriseSection} />
+              <SurpriseSection
+                config={config.surpriseSection}
+                backdropImage={
+                  config.memoriesSection.items[3]?.src || config.memoriesSection.items[0]?.src
+                }
+              />
 
               <FinaleSection
                 config={config.finaleSection}
@@ -415,6 +432,43 @@ export function App() {
           onUpdate={handleUpdateConfig}
           onReset={handleResetConfig}
         />
+
+        {import.meta.env.DEV && !loading && hasLocalEdits && !adminOpen && !devBannerHidden && (
+          <div className="fixed bottom-4 left-4 z-[85] flex max-w-md flex-wrap items-center gap-2.5 border border-[#181615]/20 bg-[#181615]/95 px-3.5 py-2.5 text-xs text-[#F7F4EF] shadow-xl backdrop-blur-md">
+            <span className="text-[11px] text-[#E7DFD3]">
+              {devSyncFeedback || 'Localhost photos/edits ready to replace project files'}
+            </span>
+            <button
+              type="button"
+              disabled={devSyncing}
+              onClick={async () => {
+                setDevSyncing(true);
+                setDevSyncFeedback(null);
+                try {
+                  const res = await syncLocalhostToProject(config);
+                  setDevSyncFeedback(
+                    `Saved ${res.imageCount} photo(s) into public/ (removed ${res.cleanedOldFiles} old). Tell AI: "push"`
+                  );
+                } catch (err) {
+                  setDevSyncFeedback(err instanceof Error ? err.message : 'Sync failed');
+                } finally {
+                  setDevSyncing(false);
+                }
+              }}
+              className="bg-[#C99B6B] px-3 py-1.5 text-[11px] font-semibold text-[#181615] transition-colors hover:bg-[#DFB689] disabled:opacity-60"
+            >
+              {devSyncing ? 'Syncing...' : 'Sync Localhost Pics → Project'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setDevBannerHidden(true)}
+              aria-label="Hide sync bar"
+              className="px-1 text-[#A9A29A] hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+        )}
       </div>
     </PhotoQuickMenuProvider>
   );
