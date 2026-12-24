@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
+  Globe,
   ImagePlus,
   Layers,
   LayoutGrid,
@@ -10,7 +11,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { BirthdayConfig, MemoryItem, PhotoMood } from '../../types/birthday';
-import { gsap, prefersReducedMotion } from '../../utils/cinemaScroll';
+import { gsap, prefersReducedMotion, smoothScrollTo } from '../../utils/cinemaScroll';
 import { getPhotoMoodPreset } from '../../utils/photoEnhancer';
 import { clampAspectRatio, fallbackRatioForLayout } from '../../utils/storage';
 import { DraggablePhotoCard } from '../ui/DraggablePhotoCard';
@@ -468,6 +469,14 @@ export function MemoriesGallerySection({
             >
               <Layers className="h-3.5 w-3.5" />
               <span>Tabletop</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => smoothScrollTo('memory-galaxy-section')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium border border-[#31b8c6]/40 bg-[#0d1921] text-[#8ef0f9] hover:bg-[#132632] transition-all"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span>3D Galaxy</span>
             </button>
             {onOpenPhotosManager && (
               <button

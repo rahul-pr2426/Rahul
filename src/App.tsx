@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { defaultBirthdayConfig } from './config/birthdayConfig';
 import { BirthdayConfig, MemoryCategory, MemoryItem } from './types/birthday';
 import {
@@ -29,6 +29,10 @@ import { PhotoLightbox } from './components/ui/PhotoLightbox';
 import { WelcomeSection } from './components/sections/WelcomeSection';
 import { HeroSection } from './components/sections/HeroSection';
 import { MemoriesGallerySection } from './components/sections/MemoriesGallerySection';
+import GalaxyGlobeGallery, {
+  CUTE_MEMORY_TITLES,
+  GalaxyCardInput,
+} from './components/three/GalaxyGlobeGallery';
 import { OurStorySection } from './components/sections/OurStorySection';
 import { LoveLetterSection } from './components/sections/LoveLetterSection';
 import { ReasonsSection } from './components/sections/ReasonsSection';
@@ -305,6 +309,26 @@ export function App() {
     }, 550);
   };
 
+  const galaxyCards = useMemo<GalaxyCardInput[]>(
+    () =>
+      config.memoriesSection.items.map((item, idx) => {
+        const cleanTitle = cleanUploadedCaption(item.caption || '');
+        const isGenericOrCamera =
+          !cleanTitle ||
+          /^(af\d+[a-z0-9]*|cps\s*\d+|memory\s*\d+)$/i.test(cleanTitle);
+        const friendlyTitle = isGenericOrCamera
+          ? CUTE_MEMORY_TITLES[idx % CUTE_MEMORY_TITLES.length]
+          : cleanTitle;
+        return {
+          id: item.id || `memory-${idx + 1}`,
+          imageUrl: item.src,
+          title: friendlyTitle,
+          alt: friendlyTitle,
+        };
+      }),
+    [config.memoriesSection.items]
+  );
+
   return (
     <PhotoQuickMenuProvider
       config={config}
@@ -372,6 +396,13 @@ export function App() {
                   isAdmin ? () => handleOpenAdmin('memories') : undefined
                 }
               />
+
+              <section
+                id="memory-galaxy-section"
+                className="relative w-full h-screen overflow-hidden border-b border-[#181615]/10 bg-black"
+              >
+                <GalaxyGlobeGallery cards={galaxyCards} />
+              </section>
 
               <OurStorySection
                 config={config.storySection}
