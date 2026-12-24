@@ -71,8 +71,13 @@ export function smoothScrollTo(
   const immediate = options?.immediate ?? prefersReducedMotion();
   const offset = options?.offset ?? 0;
 
+  const resolved =
+    typeof target === 'string'
+      ? document.getElementById(target.replace(/^#/, '')) || target
+      : target;
+
   if (lenisInstance) {
-    lenisInstance.scrollTo(target, {
+    lenisInstance.scrollTo(resolved, {
       offset,
       immediate,
       duration: immediate ? 0 : 1.15,
@@ -80,16 +85,19 @@ export function smoothScrollTo(
     return;
   }
 
-  if (typeof target === 'number') {
-    window.scrollTo({ top: target, behavior: immediate ? 'auto' : 'smooth' });
+  if (typeof resolved === 'number') {
+    window.scrollTo({ top: resolved, behavior: immediate ? 'auto' : 'smooth' });
     return;
   }
 
   const el =
-    typeof target === 'string'
-      ? document.getElementById(target.replace(/^#/, ''))
-      : target;
-  el?.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth' });
+    typeof resolved === 'string'
+      ? document.getElementById(resolved.replace(/^#/, ''))
+      : resolved;
+  if (el) {
+    const top = el.getBoundingClientRect().top + window.scrollY + offset;
+    window.scrollTo({ top: Math.max(0, top), behavior: immediate ? 'auto' : 'smooth' });
+  }
 }
 
 export function refreshCinemaTriggers(): void {

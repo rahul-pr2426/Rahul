@@ -15,8 +15,58 @@ interface OurStorySectionProps {
 
 export function OurStorySection({ config, memories, photoMood, onOpenPhoto }: OurStorySectionProps) {
   const [activeChapter, setActiveChapter] = useState(0);
+  const [highlightedChapter, setHighlightedChapter] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const manualLockUntilRef = useRef(0);
+  const highlightTimerRef = useRef<number | null>(null);
   const { openPhotoMenu } = usePhotoQuickMenu();
+
+  const handleJumpToChapterPhoto = (idx: number) => {
+    setActiveChapter(idx);
+    setHighlightedChapter(idx);
+    manualLockUntilRef.current = Date.now() + 1250;
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedChapter(null);
+    }, 1500);
+    const photoEl = document.getElementById(`story-photo-${idx}`);
+    const chapterEl = document.getElementById(`story-chapter-${idx}`);
+    smoothScrollTo(photoEl || chapterEl || `story-photo-${idx}`, { offset: -110 });
+  };
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sectionRef.current || typeof IntersectionObserver === 'undefined') return;
+    const articles = Array.from(
+      sectionRef.current.querySelectorAll<HTMLElement>('[data-story-chapter]')
+    );
+    if (articles.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < manualLockUntilRef.current) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute('data-story-chapter'));
+            if (!Number.isNaN(idx)) setActiveChapter(idx);
+          }
+        }
+      },
+      { threshold: 0.45, rootMargin: '-80px 0px -15% 0px' }
+    );
+
+    articles.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [config.chapters.length]);
 
   useEffect(() => {
     if (prefersReducedMotion() || !sectionRef.current) return;
@@ -78,19 +128,16 @@ export function OurStorySection({ config, memories, photoMood, onOpenPhoto }: Ou
                 {config.subtitle}
               </p>
 
-              <div className="relative mt-8 hidden lg:flex flex-col border-t border-[#181615]/10 pl-3.5">
+              <div className="relative mt-8 flex flex-col border-t border-[#181615]/10 pl-3.5">
                 <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-[2px] bg-[#181615]/10">
                   <div className="story-progress-line h-full w-full origin-top bg-[#6D2932]" />
                 </div>
                 {config.chapters.map((chap, idx) => (
                   <button
-                    key={chap.id}
+                    key={chap.id || `chapter-nav-${idx}`}
                     type="button"
-                    onClick={() => {
-                      setActiveChapter(idx);
-                      smoothScrollTo(chap.id, { offset: -90 });
-                    }}
-                    className={`flex items-center justify-between border-b border-[#181615]/10 py-3.5 text-left text-xs transition-colors ${
+                    onClick={() => handleJumpToChapterPhoto(idx)}
+                    className={`flex items-center justify-between border-b border-[#181615]/10 py-3.5 text-left text-xs transition-colors cursor-pointer ${
                       activeChapter === idx
                         ? 'text-[#181615] font-semibold'
                         : 'text-[#6E6761] hover:text-[#181615]'
@@ -112,18 +159,20 @@ export function OurStorySection({ config, memories, photoMood, onOpenPhoto }: Ou
           <div className="lg:col-span-8 space-y-20">
             {config.chapters.map((chapter, idx) => {
               const matched = memories?.find((m) => m.src === chapter.image);
+              const isHighlighted = highlightedChapter === idx;
               return (
                 <motion.article
-                  id={chapter.id}
-                  key={chapter.id}
+                  id={chapter.id || `story-chapter-${idx}`}
+                  data-story-chapter={idx}
+                  key={chapter.id || `chapter-${idx}`}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-80px' }}
-                  onViewportEnter={() => setActiveChapter(idx)}
                   transition={{ duration: 0.7 }}
                   className="grid grid-cols-1 gap-8 md:grid-cols-12 items-center border-b border-[#181615]/10 pb-16 last:border-b-0 last:pb-0"
                 >
                   <div
+                    id={`story-photo-${idx}`}
                     onClick={() => onOpenPhoto?.(chapter.image, `${chapter.chapterNumber}: ${chapter.title}`)}
                     onContextMenu={(e) =>
                       openPhotoMenu(e, {
@@ -134,7 +183,11 @@ export function OurStorySection({ config, memories, photoMood, onOpenPhoto }: Ou
                         momentText: `${chapter.title} ${chapter.dateOrMood} ${chapter.narrative} ${chapter.quote}`,
                       })
                     }
-                    className="md:col-span-6 cursor-pointer overflow-hidden bg-[#EAE4DC] shadow-[0_16px_45px_rgba(24,22,21,0.08)]"
+                    className={`md:col-span-6 cursor-pointer overflow-hidden bg-[#EAE4DC] transition-all duration-500 ${
+                      isHighlighted
+                        ? 'ring-2 ring-[#6D2932] ring-offset-4 ring-offset-[#F7F4EF] shadow-[0_22px_55px_rgba(109,41,50,0.22)]'
+                        : 'shadow-[0_16px_45px_rgba(24,22,21,0.08)]'
+                    }`}
                   >
                     <div className="story-photo-parallax">
                       <EditorialPhoto

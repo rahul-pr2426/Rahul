@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { BirthdayConfig } from '../../types/birthday';
-import { gsap, prefersReducedMotion } from '../../utils/cinemaScroll';
+import { gsap, prefersReducedMotion, refreshCinemaTriggers } from '../../utils/cinemaScroll';
 import { renderRomanticHeading } from '../ui/RomanticText';
 
 interface LoveLetterSectionProps {
@@ -34,6 +34,11 @@ export function LoveLetterSection({ config, senderName }: LoveLetterSectionProps
     }, sectionRef);
     return () => ctx.revert();
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => refreshCinemaTriggers(), 260);
+    return () => window.clearTimeout(timer);
+  }, [opened]);
 
   return (
     <section
@@ -112,8 +117,8 @@ export function LoveLetterSection({ config, senderName }: LoveLetterSectionProps
                       initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
                       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                       transition={{
-                        duration: 0.55,
-                        delay: 0.1 + index * 0.08,
+                        duration: 0.45,
+                        delay: Math.min(0.55, 0.05 + index * 0.015),
                         ease: [0.22, 1, 0.36, 1],
                       }}
                     >
