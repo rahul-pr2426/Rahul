@@ -100,6 +100,11 @@ export const defaultBirthdayConfig: BirthdayConfig = {
     wishedMessage: 'Wishing you a year filled with calm mornings, new places, and everything you hope for.',
     primaryImage: '/images/memories/memory-09.jpg',
     secondaryImage: '/images/memories/memory-02.jpg',
+    filmstripLine1: 'Happy',
+    filmstripLine2: 'Birthday',
+    filmstripAccent: 'Sweety',
+    filmstripLoveMessage:
+      'In every quiet laugh, every stolen glance, and every ordinary day beside you, you make my whole world feel effortlessly magical. Happy Birthday, my love.',
   },
   memoriesSection: {
     eyebrow: 'Gallery Of Us',

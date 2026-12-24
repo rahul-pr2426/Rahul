@@ -997,6 +997,77 @@ export function AdminPage({
                       />
                     </div>
 
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div>
+                        <label className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6E6761] mb-1.5">
+                          Filmstrip Line 1
+                        </label>
+                        <input
+                          type="text"
+                          value={config.hero.filmstripLine1 ?? 'Happy'}
+                          onChange={(e) =>
+                            onUpdate({
+                              ...config,
+                              hero: { ...config.hero, filmstripLine1: e.target.value },
+                            })
+                          }
+                          className="w-full border border-[#181615]/20 bg-[#F7F4EF]/50 px-3.5 py-2 text-[#181615]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6E6761] mb-1.5">
+                          Filmstrip Line 2
+                        </label>
+                        <input
+                          type="text"
+                          value={config.hero.filmstripLine2 ?? 'Birthday'}
+                          onChange={(e) =>
+                            onUpdate({
+                              ...config,
+                              hero: { ...config.hero, filmstripLine2: e.target.value },
+                            })
+                          }
+                          className="w-full border border-[#181615]/20 bg-[#F7F4EF]/50 px-3.5 py-2 text-[#181615]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6E6761] mb-1.5">
+                          Filmstrip Highlight Name
+                        </label>
+                        <input
+                          type="text"
+                          value={config.hero.filmstripAccent ?? 'Sweety'}
+                          onChange={(e) =>
+                            onUpdate({
+                              ...config,
+                              hero: { ...config.hero, filmstripAccent: e.target.value },
+                            })
+                          }
+                          className="w-full border border-[#181615]/20 bg-[#F7F4EF]/50 px-3.5 py-2 text-[#181615]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6E6761] mb-1.5">
+                        Filmstrip Love Message
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={
+                          config.hero.filmstripLoveMessage ??
+                          'In every quiet laugh, every stolen glance, and every ordinary day beside you, you make my whole world feel effortlessly magical. Happy Birthday, my love.'
+                        }
+                        onChange={(e) =>
+                          onUpdate({
+                            ...config,
+                            hero: { ...config.hero, filmstripLoveMessage: e.target.value },
+                          })
+                        }
+                        className="w-full border border-[#181615]/20 bg-[#F7F4EF]/50 px-3.5 py-2 text-[#181615]"
+                      />
+                    </div>
+
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6E6761] mb-1.5">

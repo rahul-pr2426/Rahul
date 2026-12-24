@@ -58,7 +58,7 @@ const DEFAULT_RIBBON_PHOTOS: MemoryItem[] = Array.from({ length: 30 }, (_, i) =>
 });
 
 const CURVE_PATH =
-  'M1 209.434C58.5872 255.935 387.926 325.938 482.583 209.434C600.905 63.8051 525.516 -43.2211 427.332 19.9613C329.149 83.1436 352.902 242.723 515.041 267.302C644.752 286.966 943.56 181.94 995 156.5';
+  'M1 294.434C58.5872 340.935 387.926 410.938 482.583 294.434C600.905 148.8051 525.516 41.7789 427.332 104.9613C329.149 168.1436 352.902 327.723 515.041 352.302C644.752 371.966 943.56 266.94 995 241.5';
 
 export function HeroSection({
   config,
@@ -138,17 +138,26 @@ export function HeroSection({
     )
   );
 
-  const { ribbonFrames, repeatCount, tilePx } = useMemo(() => {
+  const { ribbonFrames, repeatCount, tileW, tileH } = useMemo(() => {
     const source = memories.length > 0 ? memories : DEFAULT_RIBBON_PHOTOS;
     const rep = source.length >= 18 ? 1 : source.length >= 9 ? 2 : 3;
     const totalSlots = source.length * rep;
-    const size = Math.max(30, Math.min(56, Math.floor((1650 - totalSlots * 10) / totalSlots)));
+    const width = Math.max(40, Math.min(62, Math.floor((1660 - totalSlots * 3) / totalSlots)));
+    const height = Math.round(width * 1.42);
     return {
       ribbonFrames: source,
       repeatCount: rep,
-      tilePx: size,
+      tileW: width,
+      tileH: height,
     };
   }, [memories]);
+
+  const filmstripLine1 = config.filmstripLine1 || 'Happy';
+  const filmstripLine2 = config.filmstripLine2 || 'Birthday';
+  const filmstripAccent = config.filmstripAccent || 'Sweety';
+  const filmstripLoveMessage =
+    config.filmstripLoveMessage ||
+    'In every quiet laugh, every stolen glance, and every ordinary day beside you, you make my whole world feel effortlessly magical. Happy Birthday, my love.';
 
   const moodPreset = getPhotoMoodPreset(photoMood);
 
@@ -377,66 +386,95 @@ export function HeroSection({
         )}
 
         {filmstripMode === 'ribbon' ? (
-          <div className="relative left-1/2 w-[106vw] -translate-x-1/2 -rotate-[10deg] py-4 sm:py-6">
-            <CurvedPhotoMarquee
-              path={CURVE_PATH}
-              viewBox="0 0 996 330"
-              baseVelocity={5}
-              slowdownOnHover={true}
-              draggable={true}
-              repeat={repeatCount}
-              dragSensitivity={0.08}
-              dragVelocityDecay={0.98}
-              slowDownFactor={0.05}
-              slowDownSpringConfig={{ damping: 60, stiffness: 300 }}
-              showPath={false}
-              grabCursor={true}
-              className="w-full aspect-[996/330]"
-            >
-              {ribbonFrames.map((frame, i) => (
-                <button
-                  key={`${i}-${frame.id}`}
-                  type="button"
-                  onClick={() => onOpenFilmstripPhoto?.(i % ribbonFrames.length)}
-                  onContextMenu={(e) =>
-                    openPhotoMenu(e, {
-                      type: 'memory',
-                      memoryId: frame.id,
-                      src: frame.src,
-                      label: `Filmstrip Photo`,
-                    })
-                  }
-                  style={{
-                    width: `${tilePx}px`,
-                    height: `${tilePx}px`,
-                    filter: moodPreset.cssFilter === 'none' ? undefined : moodPreset.cssFilter,
-                  }}
-                  aria-label="Open filmstrip photograph"
-                  className="cursor-pointer overflow-hidden border border-[#181615]/15 bg-[#181615]/5 p-0 transition-transform duration-300 ease-out hover:scale-105 focus:outline-none"
+          <div className="relative left-1/2 mt-4 w-screen -translate-x-1/2 border-y border-[#181615]/10 bg-[#FAF8F4] overflow-hidden min-h-[600px] sm:min-h-[700px] lg:min-h-[860px] flex flex-col justify-between sm:block">
+            {/* Left Editorial Title & Love Message Overlay */}
+            <div className="relative z-20 pointer-events-none mx-auto w-full max-w-7xl px-6 sm:px-12 pt-8 sm:pt-20 lg:pt-28">
+              <div className="max-w-[300px] sm:max-w-[350px] bg-[#FAF8F4]/80 sm:bg-transparent backdrop-blur-[2px] sm:backdrop-blur-none p-2 sm:p-0">
+                <h2 className="font-sans tracking-[-0.03em] leading-[0.95] text-[3.1rem] sm:text-[4.1rem] lg:text-[4.85rem]">
+                  <span className="block font-light text-[#181615]">{filmstripLine1}</span>
+                  <span className="block font-bold text-[#181615]">{filmstripLine2}</span>
+                  <span className="block font-bold text-[#F28C00]">{filmstripAccent}</span>
+                </h2>
+                <div className="my-5 h-[1.5px] w-11 bg-[#C68B3C]" />
+                <p className="text-sm sm:text-[15px] leading-[1.68] text-[#4E4741]">
+                  {filmstripLoveMessage}
+                </p>
+              </div>
+            </div>
+
+            {/* Large Full-Width Curved Filmstrip Showcase */}
+            <div className="relative z-10 sm:absolute sm:inset-0 flex items-center justify-center pb-6 sm:pb-0">
+              <div className="w-[185vw] sm:w-[122vw] lg:w-[112vw] max-w-[1840px] shrink-0 -rotate-[8deg] sm:translate-x-[5%] sm:translate-y-2">
+                <CurvedPhotoMarquee
+                  path={CURVE_PATH}
+                  viewBox="0 0 996 460"
+                  baseVelocity={5}
+                  slowdownOnHover={true}
+                  draggable={true}
+                  repeat={repeatCount}
+                  dragSensitivity={0.08}
+                  dragVelocityDecay={0.98}
+                  slowDownFactor={0.05}
+                  slowDownSpringConfig={{ damping: 60, stiffness: 300 }}
+                  showPath={false}
+                  grabCursor={true}
+                  className="w-full aspect-[996/460]"
                 >
-                  <img
-                    src={frame.src}
-                    alt={frame.caption || `Frame ${i + 1}`}
-                    draggable={false}
-                    style={{
-                      objectPosition: `${frame.focusX ?? 50}% ${frame.focusY ?? 24}%`,
-                    }}
-                    className="h-full w-full object-cover grayscale transition-[filter] duration-300 ease-out hover:grayscale-0"
-                  />
-                </button>
-              ))}
-            </CurvedPhotoMarquee>
+                  {ribbonFrames.map((frame, i) => (
+                    <button
+                      key={`${i}-${frame.id}`}
+                      type="button"
+                      onClick={() => onOpenFilmstripPhoto?.(i % ribbonFrames.length)}
+                      onContextMenu={(e) =>
+                        openPhotoMenu(e, {
+                          type: 'memory',
+                          memoryId: frame.id,
+                          src: frame.src,
+                          label: `Filmstrip Photo`,
+                        })
+                      }
+                      style={{
+                        width: `${tileW}px`,
+                        height: `${tileH}px`,
+                        filter: moodPreset.cssFilter === 'none' ? undefined : moodPreset.cssFilter,
+                      }}
+                      aria-label="Open filmstrip photograph"
+                      className="cursor-pointer overflow-hidden border border-[#181615]/15 bg-white p-0 shadow-[0_6px_18px_rgba(24,22,21,0.1)] transition-transform duration-300 ease-out hover:scale-105 focus:outline-none"
+                    >
+                      <img
+                        src={frame.src}
+                        alt={frame.caption || `Frame ${i + 1}`}
+                        draggable={false}
+                        style={{
+                          objectPosition: `${frame.focusX ?? 50}% ${frame.focusY ?? 24}%`,
+                        }}
+                        className="h-full w-full object-cover grayscale transition-[filter] duration-300 ease-out hover:grayscale-0"
+                      />
+                    </button>
+                  ))}
+                </CurvedPhotoMarquee>
+              </div>
+            </div>
           </div>
         ) : (
           <div
             ref={dragStageRef}
-            className="mx-auto max-w-7xl relative h-[320px] sm:h-[360px] w-full overflow-hidden border border-[#181615]/12 bg-[#EFEAE2]"
+            className="mx-auto max-w-7xl relative h-[520px] sm:h-[640px] lg:h-[720px] w-full overflow-hidden border border-[#181615]/12 bg-[#FAF8F4]"
             style={{
               backgroundImage:
-                'linear-gradient(rgba(24,22,21,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(24,22,21,0.05) 1px, transparent 1px)',
+                'linear-gradient(rgba(24,22,21,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(24,22,21,0.04) 1px, transparent 1px)',
               backgroundSize: '36px 36px',
             }}
           >
+            <div className="pointer-events-none relative z-10 p-6 sm:p-10 max-w-[300px]">
+              <h2 className="font-sans tracking-[-0.03em] leading-[0.95] text-4xl sm:text-5xl">
+                <span className="block font-light text-[#181615]">{filmstripLine1}</span>
+                <span className="block font-bold text-[#181615]">{filmstripLine2}</span>
+                <span className="block font-bold text-[#F28C00]">{filmstripAccent}</span>
+              </h2>
+              <div className="my-4 h-[1.5px] w-10 bg-[#C68B3C]" />
+              <p className="text-xs sm:text-sm leading-relaxed text-[#4E4741]">{filmstripLoveMessage}</p>
+            </div>
             {ribbonFrames.slice(0, FILMSTRIP_DRAG_SLOTS.length).map((frame, i) => {
               const slot = FILMSTRIP_DRAG_SLOTS[i];
               return (
@@ -445,7 +483,7 @@ export function HeroSection({
                   constraintsRef={dragStageRef}
                   initialRotate={slot.rot}
                   onClick={() => onOpenFilmstripPhoto?.(i)}
-                  className={`group absolute ${slot.pos} w-28 sm:w-36 bg-white p-1.5 border border-[#181615]/12 shadow-[0_12px_30px_rgba(24,22,21,0.14)]`}
+                  className={`group absolute ${slot.pos} w-32 sm:w-44 bg-white p-1.5 border border-[#181615]/12 shadow-[0_12px_30px_rgba(24,22,21,0.14)]`}
                 >
                   <div
                     onContextMenu={(e) =>
@@ -456,7 +494,7 @@ export function HeroSection({
                         label: `Filmstrip Photo`,
                       })
                     }
-                    className="aspect-square overflow-hidden bg-[#EAE4DC]"
+                    className="aspect-[3/4] overflow-hidden bg-[#EAE4DC]"
                   >
                     <img
                       src={frame.src}

@@ -30,7 +30,11 @@
     "cakeWishPrompt": "Tap the glowing candles to make a birthday wish",
     "wishedMessage": "Wish sent to the stars — may every single dream come true for you ✨",
     "primaryImage": "/images/memories/photo-01-b290b804.jpg",
-    "secondaryImage": "/images/memories/photo-05-96f2acba.jpg"
+    "secondaryImage": "/images/memories/photo-05-96f2acba.jpg",
+    "filmstripLine1": "Happy",
+    "filmstripLine2": "Birthday",
+    "filmstripAccent": "Sweety",
+    "filmstripLoveMessage": "In every quiet laugh, every stolen glance, and every ordinary day beside you, you make my whole world feel effortlessly magical. Happy Birthday, my love."
   },
   "memoriesSection": {
     "eyebrow": "Gallery Of Us",

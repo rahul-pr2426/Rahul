@@ -69,6 +69,10 @@ export interface BirthdayConfig {
     wishedMessage: string;
     primaryImage?: string;
     secondaryImage?: string;
+    filmstripLine1?: string;
+    filmstripLine2?: string;
+    filmstripAccent?: string;
+    filmstripLoveMessage?: string;
   };
   memoriesSection: {
     eyebrow: string;
