@@ -13,7 +13,7 @@ import {
 import { BirthdayConfig, MemoryItem, PhotoMood } from '../../types/birthday';
 import { gsap, prefersReducedMotion, smoothScrollTo } from '../../utils/cinemaScroll';
 import { getPhotoMoodPreset } from '../../utils/photoEnhancer';
-import { clampAspectRatio, fallbackRatioForLayout } from '../../utils/storage';
+import { clampAspectRatio, cleanUploadedCaption, fallbackRatioForLayout } from '../../utils/storage';
 import { DraggablePhotoCard } from '../ui/DraggablePhotoCard';
 import { EditorialPhoto } from '../ui/EditorialPhoto';
 import { usePhotoQuickMenu } from '../ui/PhotoContextMenu';
@@ -38,6 +38,7 @@ function TiltMemoryCard({
 }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, hovered: false });
   const { openPhotoMenu } = usePhotoQuickMenu();
+  const displayCaption = cleanUploadedCaption(item.caption || '');
 
   const handleMove = (e: PointerEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -84,7 +85,7 @@ function TiltMemoryCard({
         <div className="relative w-full">
           <EditorialPhoto
             src={item.src}
-            alt={item.caption}
+            alt={displayCaption}
             mood={photoMood}
             focusX={item.focusX}
             focusY={item.focusY}
@@ -99,10 +100,10 @@ function TiltMemoryCard({
           </span>
         </div>
 
-        {item.caption.trim() && (
+        {displayCaption && (
           <div className="border-t border-[#181615]/10 bg-white px-4 py-3.5">
             <p className="font-serif text-sm sm:text-base leading-snug text-[#181615] line-clamp-2">
-              {item.caption}
+              {displayCaption}
             </p>
           </div>
         )}
@@ -170,7 +171,7 @@ function OrbitCarousel3D({
               >
                 <img
                   src={item.src}
-                  alt={item.caption}
+                  alt={cleanUploadedCaption(item.caption || '')}
                   onLoad={(e) => {
                     const img = e.currentTarget;
                     if (img.naturalWidth && img.naturalHeight) {
@@ -186,11 +187,13 @@ function OrbitCarousel3D({
                   }}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                {item.caption.trim() && (
+                {cleanUploadedCaption(item.caption || '') && (
                   <>
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                     <div className="absolute bottom-2.5 left-3 right-3 text-left">
-                      <p className="font-serif text-xs text-white line-clamp-2">{item.caption}</p>
+                      <p className="font-serif text-xs text-white line-clamp-2">
+                        {cleanUploadedCaption(item.caption || '')}
+                      </p>
                     </div>
                   </>
                 )}
@@ -302,9 +305,9 @@ function TabletopPrintCard({
         >
           <ZoomIn className="h-3.5 w-3.5" />
         </button>
-        {item.caption.trim() && (
+        {cleanUploadedCaption(item.caption || '') && (
           <p className="pt-2.5 font-serif text-xs leading-snug text-[#181615] line-clamp-1">
-            {item.caption}
+            {cleanUploadedCaption(item.caption || '')}
           </p>
         )}
       </div>

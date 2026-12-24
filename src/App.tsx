@@ -126,6 +126,9 @@ export function App() {
       }
 
       setConfig(merged);
+      if (stored) {
+        void saveConfigToStorage(merged);
+      }
       setLoadProgress(100);
       window.setTimeout(() => {
         if (active) setLoading(false);

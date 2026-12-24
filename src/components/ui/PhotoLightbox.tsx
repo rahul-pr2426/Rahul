@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { MemoryItem, PhotoMood } from '../../types/birthday';
 import { getPhotoMoodPreset } from '../../utils/photoEnhancer';
+import { cleanUploadedCaption } from '../../utils/storage';
 import { usePhotoQuickMenu } from './PhotoContextMenu';
 
 interface PhotoLightboxProps {
@@ -43,6 +44,7 @@ export function PhotoLightbox({
   if (typeof document === 'undefined') return null;
 
   const moodFilter = getPhotoMoodPreset(photoMood).cssFilter;
+  const activeCaption = activePhoto ? cleanUploadedCaption(activePhoto.caption || '') : '';
 
   return createPortal(
     <AnimatePresence>
@@ -98,16 +100,16 @@ export function PhotoLightbox({
           >
             <img
               src={activePhoto.src}
-              alt={activePhoto.caption}
+              alt={activeCaption}
               style={{
                 filter: moodFilter === 'none' ? undefined : moodFilter,
               }}
               className="max-h-[82vh] w-full object-contain bg-[#141210]"
             />
-            {activePhoto.caption.trim() && (
+            {activeCaption && (
               <div className="px-6 py-4 text-center text-[#181615]">
                 <p className="font-serif text-lg sm:text-xl text-[#181615]">
-                  {activePhoto.caption}
+                  {activeCaption}
                 </p>
               </div>
             )}
